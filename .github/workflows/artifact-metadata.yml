@@ -30,11 +30,16 @@ jobs:
           fi
       - name: Validate canonical metadata JSON
         run: python -c "import json,pathlib; from artifact_metadata import validate_metadata; [validate_metadata(json.loads(p.read_text(encoding='utf-8'))) for p in pathlib.Path('.').rglob('*.metadata.json') if '.git' not in p.parts and 'node_modules' not in p.parts]; validate_metadata(json.loads(pathlib.Path('artifact-metadata.json').read_text(encoding='utf-8'))); print('Canonical metadata schema validation passed.')"
+      - name: Package source with adjacent metadata sidecars
+        run: |
+          mkdir -p dist
+          python scripts/package_source_with_metadata.py --root . --output "dist/myanimelist-nekopoi-scrapper-source-with-metadata.zip"
       - name: Upload metadata bundle
         uses: actions/upload-artifact@v4
         with:
           name: ${{ github.event.repository.name }}-canonical-metadata
           path: |
+            dist/*.zip
             artifact-metadata.json
             **/*.metadata.json
             !.git/**
