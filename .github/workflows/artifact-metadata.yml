@@ -1,0 +1,42 @@
+name: Universal Artifact Metadata
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  metadata:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generate source-file sidecars
+        run: python scripts/generate_source_metadata.py --root .
+      - name: Generate or update package-level metadata
+        shell: bash
+        run: |
+          if [ -f artifact-metadata.json ]; then
+            python scripts/generate_artifact_metadata.py --file README.md --template artifact-metadata.json --signature-status unsigned --trust-status not_applicable --output artifact-metadata.json
+          else
+            python scripts/generate_artifact_metadata.py --file README.md --title "${GITHUB_REPOSITORY#*/}" --subject "First-party source repository metadata" --keywords "TheKingTermux,source,repository" --signature-status unsigned --trust-status not_applicable --output artifact-metadata.json
+          fi
+      - name: Validate canonical metadata JSON
+        run: python -c "import json,pathlib; from artifact_metadata import validate_metadata; [validate_metadata(json.loads(p.read_text(encoding='utf-8'))) for p in pathlib.Path('.').rglob('*.metadata.json') if '.git' not in p.parts and 'node_modules' not in p.parts]; validate_metadata(json.loads(pathlib.Path('artifact-metadata.json').read_text(encoding='utf-8'))); print('Canonical metadata schema validation passed.')"
+      - name: Upload metadata bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ github.event.repository.name }}-canonical-metadata
+          path: |
+            artifact-metadata.json
+            **/*.metadata.json
+            !.git/**
+          if-no-files-found: error
+          retention-days: 30
