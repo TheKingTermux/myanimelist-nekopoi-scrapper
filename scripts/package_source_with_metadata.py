@@ -33,6 +33,12 @@ def main():
                 relative = path.relative_to(root).as_posix()
                 archive.write(path, relative)
                 count += 1
+    artifact_generator = root / "scripts" / "generate_artifact_metadata.py"
+    subprocess.run([sys.executable, str(artifact_generator), "--file", str(output),
+                    "--title", output.name,
+                    "--subject", "Source distribution archive with canonical sidecars",
+                    "--keywords", "TheKingTermux,source,metadata,ZIP",
+                    "--signature-status", "unsigned", "--trust-status", "not_applicable"], check=True)
     print(f"Source archive created: {output.name}; files including metadata sidecars: {count}")
     return 0
 
