@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from artifact_metadata import canonical_metadata, to_json_bytes
 
-DEFAULT_EXTENSIONS = {".py", ".ps1", ".psm1", ".bat", ".cmd", ".sh", ".kt", ".kts", ".cpp", ".h", ".hpp", ".c", ".cs", ".js", ".ts", ".json", ".xml", ".gradle", ".yml", ".yaml", ".toml", ".ini", ".cfg", ".properties", ".iss", ".def", ".rc", ".md", ".html", ".css", ".java", ".go", ".rs", ".rb", ".php", ".sql", ".swift", ".lua", ".dart", ".vue", ".svelte", ".jsx", ".tsx"}
+DEFAULT_EXTENSIONS = {".py", ".ps1", ".psm1", ".bat", ".cmd", ".sh", ".kt", ".kts", ".cpp", ".h", ".hpp", ".c", ".cs", ".js", ".ts", ".json", ".txt", ".xml", ".gradle", ".yml", ".yaml", ".toml", ".ini", ".cfg", ".properties", ".iss", ".def", ".rc", ".md", ".html", ".css", ".java", ".go", ".rs", ".rb", ".php", ".sql", ".swift", ".lua", ".dart", ".vue", ".svelte", ".jsx", ".tsx"}
 EXCLUDED = {".git", ".venv", "venv", "node_modules", "__pycache__", "build", "dist", ".gradle", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".idea", ".vscode"}
 
 
