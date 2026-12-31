@@ -24,6 +24,7 @@ def main():
     parser.add_argument("--owner", default="TheKingTermux")
     parser.add_argument("--keywords", default="")
     parser.add_argument("--copyright", default="Copyright (c) TheKingTermux")
+    parser.add_argument("--archive-id", help="Explicit stable Archive ID for the artifact.")
     parser.add_argument("--signature-status", choices=("unsigned", "present", "present-unverified", "valid", "invalid", "unsupported"), default="unsigned")
     parser.add_argument("--algorithm")
     parser.add_argument("--signer")
@@ -46,6 +47,7 @@ def main():
         validate_metadata(metadata)
         metadata = dict(metadata)
         now = __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+        metadata["archive_id"] = args.archive_id or metadata["archive_id"]
         metadata["created"] = args.created or metadata["created"]
         metadata["modified"] = args.modified or now
         metadata["signature"] = {
@@ -70,6 +72,7 @@ def main():
             modified=modified,
             keywords=[part.strip() for part in args.keywords.split(",") if part.strip()],
             copyright=args.copyright,
+            archive_id=args.archive_id,
             signature={"status": args.signature_status, "algorithm": args.algorithm, "signer": args.signer},
             trust={"status": args.trust_status, "authority": args.trust_authority},
         )
